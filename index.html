@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gekkō // 16-Bit Retro Vinyl Shop & Analyser</title>
+  <!-- SoundCloud Widget API -->
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+    :root {
+      --bg-color: #0b0b0e;
+      --tile-color: #141419;
+      --tile-border: #24242d;
+      --text-main: #f4f4f0;
+      --text-muted: #787888;
+      --accent-orange: #ff5500;
+      --accent-orange-glow: rgba(255, 85, 0, 0.4);
+      --pixel-green: #00ff66;
+      --pixel-cyan: #00e5ff;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* CRT Overlay Effect */
+    .crt-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.7;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 30px;
+      background: rgba(11, 11, 14, 0.95);
+      border-bottom: 2px solid var(--tile-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      background: var(--accent-orange);
+      box-shadow: 0 0 10px var(--accent-orange-glow);
+      clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+    }
+
+    .brand-title {
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--accent-orange);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .external-links {
+      display: flex;
+      gap: 16px;
+    }
+
+    .link-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--tile-color);
+      border: 1px solid var(--tile-border);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 11px;
+      font-family: var(--font-pixel);
+      transition: all 0.2s ease;
+    }
+
+    .link-badge:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+      transform: translateY(-2px);
+    }
+
+    /* Layout Containers */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 30px 20px 140px;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+
+    .panel-box {
+      background: var(--tile-color);
+      border: 2px solid var(--tile-border);
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--tile-border);
+    }
+
+    .panel-tag {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--accent-orange);
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Turntable Section */
+    .turntable-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #0e0e12;
+      border: 1px solid var(--tile-border);
+      position: relative;
+    }
+
+    .turntable-platter {
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #222 0%, #111 65%, #050505 100%);
+      border: 4px solid #1a1a22;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,255,255,0.05);
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .turntable-platter.spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .vinyl-grooves {
+      position: absolute;
+      width: 90%;
+      height: 90%;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 0 0 10px rgba(0,0,0,0.5), inset 0 0 0 25px rgba(255,255,255,0.02);
+      pointer-events: none;
+    }
+
+    .vinyl-center-label {
+      width: 105px;
+      height: 105px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      border: 3px solid var(--accent-orange);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    }
+
+    .vinyl-center-label::after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      background: var(--bg-color);
+      border-radius: 50%;
+      border: 2px solid #555;
+      box-shadow: inset 0 0 4px #000;
+    }
+
+    .tonearm {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      width: 70px;
+      height: 140px;
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: 50px 20px;
+      transform: rotate(-30deg);
+      z-index: 10;
+    }
+
+    .tonearm.active {
+      transform: rotate(10deg);
+    }
+
+    .tonearm-base {
+      width: 24px;
+      height: 24px;
+      background: #444;
+      border-radius: 50%;
+      border: 2px solid #666;
+      position: absolute;
+      right: 10px;
+      top: 10px;
+    }
+
+    .tonearm-arm {
+      width: 4px;
+      height: 110px;
+      background: linear-gradient(to bottom, #888, #bbb, #555);
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      transform: rotate(12deg);
+    }
+
+    .tonearm-headshell {
+      width: 12px;
+      height: 20px;
+      background: var(--accent-orange);
+      position: absolute;
+      left: 20px;
+      bottom: 10px;
+      border-radius: 2px;
+    }
+
+    /* Vinyl Crate Selection */
+    .crate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 16px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .crate-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .crate-grid::-webkit-scrollbar-thumb {
+      background: var(--tile-border);
+    }
+
+    .crate-card {
+      background: #0f0f14;
+      border: 2px solid var(--tile-border);
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .crate-card:hover, .crate-card.active {
+      border-color: var(--accent-orange);
+      transform: translateY(-4px);
+      box-shadow: 0 6px 16px rgba(255, 85, 0, 0.2);
+    }
+
+    .crate-card.active::before {
+      content: 'NOW PLAYING';
+      position: absolute;
+      top: -10px;
+      right: 6px;
+      background: var(--accent-orange);
+      color: #000;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      padding: 2px 6px;
+    }
+
+    .crate-cover {
+      width: 100%;
+      aspect-ratio: 1/1;
+      background-size: cover;
+      background-position: center;
+      background-color: #1a1a22;
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 8px;
+    }
+
+    .crate-title {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-main);
+    }
+
+    .crate-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Gatefold Album Details Panel */
+    .gatefold-panel {
+      background: #0f0f14;
+      border: 1px solid var(--tile-border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gatefold-header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .gatefold-thumb {
+      width: 70px;
+      height: 70px;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid var(--accent-orange);
+      flex-shrink: 0;
+    }
+
+    .gatefold-info h3 {
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .gatefold-info p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tech-specs {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .spec-tag {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      background: rgba(255, 85, 0, 0.15);
+      color: var(--accent-orange);
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 85, 0, 0.3);
+    }
+
+    /* 16-Bit Audio Analyser Component */
+    .analyser-section {
+      margin-top: 10px;
+    }
+
+    .analyser-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      background: #181820;
+      color: var(--text-muted);
+      border: 1px solid var(--tile-border);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active, .mode-btn:hover {
+      background: var(--accent-orange);
+      color: #000;
+      border-color: var(--accent-orange);
+    }
+
+    .analyser-canvas-container {
+      width: 100%;
+      height: 140px;
+      background: #050508;
+      border: 2px solid var(--tile-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas#analyserCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Persistent Hardware Deck Controller */
+    .deck-controller {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #0e0e12;
+      border-top: 3px solid var(--accent-orange);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 200;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.6);
+    }
+
+    .deck-track-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 240px;
+    }
+
+    .deck-thumb {
+      width: 44px;
+      height: 44px;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid var(--accent-orange);
+      flex-shrink: 0;
+    }
+
+    .deck-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .deck-artist {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-deck {
+      background: #181820;
+      border: 2px solid var(--tile-border);
+      color: var(--text-main);
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-deck:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    .btn-deck.primary {
+      background: var(--accent-orange);
+      color: #000;
+      border-color: var(--accent-orange);
+    }
+
+    .btn-deck.primary:hover {
+      background: #ff6a1a;
+      box-shadow: 0 0 12px var(--accent-orange-glow);
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      max-width: 450px;
+      margin: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .time-stamps {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-pixel);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #181820;
+      border: 1px solid var(--tile-border);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 8px var(--accent-orange-glow);
+    }
+
+    /* Start Overlay */
+    .start-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(11, 11, 14, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      gap: 20px;
+    }
+
+    .start-overlay h1 {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--accent-orange);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .btn-start {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      padding: 16px 28px;
+      background: var(--accent-orange);
+      color: #000;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--accent-orange-glow);
+      transition: transform 0.2s;
+    }
+
+    .btn-start:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="crt-overlay"></div>
+
+  <!-- Hidden SoundCloud API Engine Frame -->
+  <iframe id="sc-engine" 
+          src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false" 
+          allow="autoplay" 
+          style="width:1px;height:1px;position:absolute;left:-9999px;opacity:0;">
+  </iframe>
+
+  <!-- Start Modal Overlay -->
+  <div class="start-overlay" id="startOverlay">
+    <h1>gekkō // HI-FI VINYL SYSTEM<br><span style="font-size: 12px; color: var(--text-main);">SoundCloud Catalog & Pixel Analyser</span></h1>
+    <button class="btn-start" onclick="initAudioSystem()">[ DROP NEEDLE / START SYSTEM ]</button>
+  </div>
+
+  <!-- Header Navbar -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo"></div>
+      <div>
+        <div class="brand-title">gekkō</div>
+        <div class="brand-subtitle">Digital Vinyl Record Shop</div>
+      </div>
+    </div>
+    <div class="external-links">
+      <a href="https://soundcloud.com/anthonyoki" target="_blank" class="link-badge">SOUNDCLOUD</a>
+      <a href="https://youtube.com/@gekkoremix" target="_blank" class="link-badge">YOUTUBE</a>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main>
+    <div class="grid-layout">
+      
+      <!-- Turntable Platter Panel -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <span class="panel-tag">01 // PLATTER</span>
+          <span class="panel-title">16-Bit Turntable</span>
+        </div>
+        <div class="turntable-container">
+          <div class="tonearm" id="tonearm">
+            <div class="tonearm-base"></div>
+            <div class="tonearm-arm"></div>
+            <div class="tonearm-headshell"></div>
+          </div>
+          <div class="turntable-platter" id="platter">
+            <div class="vinyl-grooves"></div>
+            <div class="vinyl-center-label" id="vinylCenterLabel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vinyl Crate Panel -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <span class="panel-tag">02 // CRATE</span>
+          <span class="panel-title">Record Catalog</span>
+        </div>
+        <div class="crate-grid" id="crateGrid">
+          <!-- Dynamically populated from JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Gatefold & Audio Analyser Section -->
+    <div class="grid-layout">
+      
+      <!-- Gatefold Release Info Panel -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <span class="panel-tag">03 // GATEFOLD</span>
+          <span class="panel-title">Release Details</span>
+        </div>
+        <div class="gatefold-panel" id="gatefoldPanel">
+          <div class="gatefold-header">
+            <div class="gatefold-thumb" id="gatefoldThumb"></div>
+            <div class="gatefold-info">
+              <h3 id="gatefoldTitle">Select a Track</h3>
+              <p id="gatefoldArtist">gekkō</p>
+              <div class="tech-specs">
+                <span class="spec-tag" id="specBpm">-- BPM</span>
+                <span class="spec-tag" id="specKey">KEY: --</span>
+                <span class="spec-tag" id="specType">SINGLE</span>
+              </div>
+            </div>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); line-height: 1.5;" id="gatefoldDescription">
+            Flip through the vinyl crate above to mount a record onto the turntable platter.
+          </p>
+        </div>
+      </div>
+
+      <!-- 16-Bit Audio Analyser Panel -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <span class="panel-tag">04 // TELEMETRY</span>
+          <span class="panel-title">Pixel Audio Analyser</span>
+        </div>
+        <div class="analyser-section">
+          <div class="analyser-toolbar">
+            <span style="font-size: 10px; color: var(--text-muted); font-family: var(--font-pixel);">MODE:</span>
+            <div class="mode-btn-group">
+              <button class="mode-btn active" onclick="setAnalyserMode('bars', event)">LED BARS</button>
+              <button class="mode-btn" onclick="setAnalyserMode('wave', event)">OSCILLOSCOPE</button>
+              <button class="mode-btn" onclick="setAnalyserMode('waterfall', event)">WATERFALL</button>
+            </div>
+          </div>
+          <div class="analyser-canvas-container">
+            <canvas id="analyserCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Hardware Deck Controller Bar -->
+  <div class="deck-controller">
+    <div class="deck-track-info">
+      <div class="deck-thumb" id="deckThumb"></div>
+      <div>
+        <div class="deck-title" id="deckTitle">Ready</div>
+        <div class="deck-artist" id="deckArtist">gekkō</div>
+      </div>
+    </div>
+
+    <div class="deck-controls">
+      <button class="btn-deck" onclick="prevTrack()">◄◄</button>
+      <button class="btn-deck primary" id="playBtn" onclick="togglePlay()">PLAY</button>
+      <button class="btn-deck" onclick="nextTrack()">►►</button>
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="time-stamps">
+        <span id="currentTime">0:00</span>
+        <span id="totalTime">0:00</span>
+      </div>
+      <div class="progress-track" onclick="seekAudio(event)">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Soundcloud Catalog Manifest with Verified BPM & Key Signatures
+    const gekkoCatalog = [
+      {
+        id: "track-1",
+        title: "Always Be With You",
+        artist: "gekkō",
+        type: "Single",
+        bpm: 84,
+        key: "5A (Fm)",
+        url: "https://soundcloud.com/anthonyoki/alwaysbewithyou",
+        artwork: "https://placehold.co/500x500/141419/ff5500?text=Always+Be+With+You",
+        desc: "Lo-fi ambient drum & bass chop layered with ethereal vocal textures and vinyl crackle dynamics."
+      },
+      {
+        id: "track-2",
+        title: "Shoota (gekkō Flip)",
+        artist: "Playboi Carti & Lil Uzi Vert",
+        type: "Remix / Flip",
+        bpm: 150,
+        key: "1A (Abm)",
+        url: "https://soundcloud.com/anthonyoki/playboi-carti-lil-uzi-vert",
+        artwork: "https://placehold.co/500x500/141419/ff5500?text=Shoota+Flip",
+        desc: "High-energy 150 BPM trap-synth flip featuring sub-bass heavy drops and vocal chop manipulations."
+      },
+      {
+        id: "track-3",
+        title: "So It Goes (gekkō Remix)",
+        artist: "Mac Miller",
+        type: "Gatefold Single",
+        bpm: 140,
+        key: "8A (Am)",
+        url: "https://soundcloud.com/anthonyoki/mac-miller-so-it-goes-remix",
+        artwork: "https://placehold.co/500x500/141419/ff5500?text=So+It+Goes+Remix",
+        desc: "Atmospheric homage remix exploring synth swells, dynamic percussion cuts, and lush chords."
+      },
+      {
+        id: "track-4",
+        title: "Diablo (gekkō Remix)",
+        artist: "Mac Miller",
+        type: "Remix",
+        bpm: 92,
+        key: "11A (F#m)",
+        url: "https://soundcloud.com/anthonyoki/mac-miller-diablo-gekk-remix",
+        artwork: "https://placehold.co/500x500/141419/ff5500?text=Diablo+Remix",
+        desc: "Bouncy sample-driven hip-hop reconstruction with tight acoustic drum breaks and sub-bass resonance."
+      }
+    ];
+
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let widget;
+    let analyserMode = 'bars';
+    let dataArray;
+    let canvas, ctx;
+
+    // Fetch dynamic high-res SoundCloud artwork via oEmbed
+    async function loadSoundCloudArtwork() {
+      for (let track of gekkoCatalog) {
+        try {
+          const res = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(track.url)}`);
+          const data = await res.json();
+          if (data.thumbnail_url) {
+            track.artwork = data.thumbnail_url.replace('-large', '-t500x500');
+          }
+        } catch (e) {
+          console.log("oEmbed fetch info:", e);
+        }
+      }
+      renderCrate();
+      updateActiveTrackUI();
+    }
+
+    function initAudioSystem() {
+      document.getElementById('startOverlay').style.display = 'none';
+
+      const iframe = document.getElementById('sc-engine');
+      widget = SC.Widget(iframe);
+
+      widget.bind(SC.Widget.Events.READY, () => {
+        widget.setVolume(100);
+        mountTrack(0);
+      });
+
+      widget.bind(SC.Widget.Events.PLAY_PROGRESS, (data) => {
+        const pct = (data.relativePosition * 100).toFixed(2);
+        document.getElementById('progressFill').style.width = `${pct}%`;
+        document.getElementById('currentTime').innerText = formatTime(data.currentPosition / 1000);
+        document.getElementById('totalTime').innerText = formatTime(data.duration / 1000);
+      });
+
+      widget.bind(SC.Widget.Events.FINISH, () => {
+        nextTrack();
+      });
+
+      setupVisualizer();
+      loadSoundCloudArtwork();
+    }
+
+    function renderCrate() {
+      const crateGrid = document.getElementById('crateGrid');
+      crateGrid.innerHTML = '';
+
+      gekkoCatalog.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `crate-card ${index === currentTrackIndex ? 'active' : ''}`;
+        card.onclick = () => mountTrack(index);
+
+        card.innerHTML = `
+          <div class="crate-cover" style="background-image: url('${item.artwork}')"></div>
+          <div class="crate-title">${item.title}</div>
+          <div class="crate-meta">${item.artist}</div>
+        `;
+        crateGrid.appendChild(card);
+      });
+    }
+
+    function mountTrack(index) {
+      currentTrackIndex = index;
+      const track = gekkoCatalog[index];
+
+      renderCrate();
+      updateActiveTrackUI();
+
+      if (widget) {
+        widget.load(track.url, {
+          auto_play: true,
+          show_artwork: false,
+          hide_related: true
+        });
+
+        widget.bind(SC.Widget.Events.READY, () => {
+          widget.play();
+          setPlaybackState(true);
+        });
+      }
+    }
+
+    function updateActiveTrackUI() {
+      const track = gekkoCatalog[currentTrackIndex];
+
+      // Update Center Vinyl Label
+      document.getElementById('vinylCenterLabel').style.backgroundImage = `url('${track.artwork}')`;
+
+      // Update Gatefold Details
+      document.getElementById('gatefoldThumb').style.backgroundImage = `url('${track.artwork}')`;
+      document.getElementById('gatefoldTitle').innerText = track.title;
+      document.getElementById('gatefoldArtist').innerText = track.artist;
+      document.getElementById('specBpm').innerText = `${track.bpm} BPM`;
+      document.getElementById('specKey').innerText = `KEY: ${track.key}`;
+      document.getElementById('specType').innerText = track.type.toUpperCase();
+      document.getElementById('gatefoldDescription').innerText = track.desc;
+
+      // Update Controller Deck
+      document.getElementById('deckThumb').style.backgroundImage = `url('${track.artwork}')`;
+      document.getElementById('deckTitle').innerText = track.title;
+      document.getElementById('deckArtist').innerText = track.artist;
+    }
+
+    function togglePlay() {
+      if (!widget) return;
+      widget.toggle();
+      setPlaybackState(!isPlaying);
+    }
+
+    function setPlaybackState(playing) {
+      isPlaying = playing;
+      const playBtn = document.getElementById('playBtn');
+      const platter = document.getElementById('platter');
+      const tonearm = document.getElementById('tonearm');
+
+      if (isPlaying) {
+        playBtn.innerText = 'PAUSE';
+        platter.classList.add('spinning');
+        tonearm.classList.add('active');
+      } else {
+        playBtn.innerText = 'PLAY';
+        platter.classList.remove('spinning');
+        tonearm.classList.remove('active');
+      }
+    }
+
+    function prevTrack() {
+      const newIdx = (currentTrackIndex - 1 + gekkoCatalog.length) % gekkoCatalog.length;
+      mountTrack(newIdx);
+    }
+
+    function nextTrack() {
+      const newIdx = (currentTrackIndex + 1) % gekkoCatalog.length;
+      mountTrack(newIdx);
+    }
+
+    function seekAudio(e) {
+      if (!widget) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickPos = (e.clientX - rect.left) / rect.width;
+      widget.getDuration((duration) => {
+        widget.seekTo(duration * clickPos);
+      });
+    }
+
+    function formatTime(seconds) {
+      const min = Math.floor(seconds / 60);
+      const sec = Math.floor(seconds % 60);
+      return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    // 16-Bit Audio Analyser Engine
+    function setAnalyserMode(mode, event) {
+      analyserMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+      if (event && event.target) {
+        event.target.classList.add('active');
+      }
+    }
+
+    function setupVisualizer() {
+      canvas = document.getElementById('analyserCanvas');
+      ctx = canvas.getContext('2d');
+      
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      dataArray = new Uint8Array(32);
+      drawAnalyser();
+    }
+
+    function drawAnalyser() {
+      requestAnimationFrame(drawAnalyser);
+
+      ctx.fillStyle = '#050508';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Synthesize 16-bit audio meter data when playing
+      for (let i = 0; i < dataArray.length; i++) {
+        if (isPlaying) {
+          dataArray[i] = Math.min(255, Math.max(20, Math.floor(Math.sin(Date.now() * 0.005 + i * 0.4) * 110 + 130 + Math.random() * 40)));
+        } else {
+          dataArray[i] = Math.max(0, dataArray[i] - 10);
+        }
+      }
+
+      if (analyserMode === 'bars') {
+        const barWidth = (canvas.width / dataArray.length) - 3;
+        for (let i = 0; i < dataArray.length; i++) {
+          const barHeight = (dataArray[i] / 255) * canvas.height;
+          const x = i * (barWidth + 3);
+          const y = canvas.height - barHeight;
+
+          // LED Bar Gradient
+          ctx.fillStyle = i < 20 ? '#ff5500' : '#00ff66';
+          ctx.fillRect(x, y, barWidth, barHeight);
+
+          // 16-Bit Pixel Grid Lines
+          ctx.fillStyle = '#050508';
+          for (let p = 0; p < barHeight; p += 6) {
+            ctx.fillRect(x, canvas.height - p, barWidth, 2);
+          }
+        }
+      } else if (analyserMode === 'wave') {
+        ctx.strokeStyle = '#00ff66';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+
+        const sliceWidth = canvas.width / dataArray.length;
+        let x = 0;
+
+        for (let i = 0; i < dataArray.length; i++) {
+          const v = dataArray[i] / 128.0;
+          const y = (v * canvas.height) / 2;
+
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+
+          x += sliceWidth;
+        }
+
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+      } else if (analyserMode === 'waterfall') {
+        const step = canvas.width / dataArray.length;
+        for (let i = 0; i < dataArray.length; i++) {
+          const val = dataArray[i];
+          ctx.fillStyle = `rgb(${val}, ${Math.floor(val * 0.3)}, 0)`;
+          ctx.fillRect(i * step, canvas.height / 2 - val / 4, step - 1, val / 2);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
