@@ -1,0 +1,4 @@
+make vinyl player fill screen,
+
+smooth scroll to vinyl crate (and arrow button to navigate to it)
+

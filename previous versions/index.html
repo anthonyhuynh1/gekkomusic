@@ -122,11 +122,11 @@
       color: var(--accent-orange);
     }
 
-    /* Hero Section (Center Stage) */
+    /* Hero Section */
     main {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 20px 16px 160px;
+      padding: 20px 16px 100px;
     }
 
     .hero-stage {
@@ -141,19 +141,26 @@
       overflow: hidden;
       margin-bottom: 24px;
       box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
-      min-height: 420px;
+      min-height: 400px;
     }
 
     .hero-bg-canvas {
       position: absolute;
       top: 0; left: 0; width: 100%; height: 100%;
-      opacity: 0.25;
       pointer-events: none;
     }
 
+    .turntable-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
     .turntable-platter {
-      width: clamp(220px, 45vw, 320px);
-      height: clamp(220px, 45vw, 320px);
+      width: clamp(220px, 35vw, 300px);
+      height: clamp(220px, 35vw, 300px);
       border-radius: 50%;
       background: radial-gradient(circle, #222 0%, #111 65%, #050505 100%);
       border: 5px solid #1a1a22;
@@ -164,7 +171,6 @@
       box-shadow: 0 0 30px rgba(0,0,0,0.9), inset 0 0 20px rgba(255,255,255,0.05);
       animation: spin 3s linear infinite;
       animation-play-state: paused;
-      z-index: 2;
     }
 
     .turntable-platter.spinning {
@@ -183,8 +189,8 @@
     }
 
     .vinyl-center-label {
-      width: clamp(85px, 16vw, 120px);
-      height: clamp(85px, 16vw, 120px);
+      width: clamp(85px, 14vw, 115px);
+      height: clamp(85px, 14vw, 115px);
       border-radius: 50%;
       background-size: cover;
       background-position: center;
@@ -206,41 +212,40 @@
 
     .tonearm {
       position: absolute;
-      top: 30px;
-      right: clamp(10px, 8vw, 80px);
-      width: 80px;
-      height: 160px;
+      top: -10px;
+      right: -30px;
+      width: 70px;
+      height: 150px;
       pointer-events: none;
       transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-      transform-origin: 50px 20px;
-      transform: rotate(-30deg);
+      transform-origin: 45px 15px;
+      transform: rotate(-32deg);
       z-index: 10;
     }
 
-    .tonearm.active { transform: rotate(10deg); }
+    .tonearm.active { transform: rotate(8deg); }
 
     .tonearm-base {
-      width: 26px; height: 26px;
+      width: 24px; height: 24px;
       background: #444; border-radius: 50%;
       border: 2px solid #666;
       position: absolute; right: 10px; top: 10px;
     }
 
     .tonearm-arm {
-      width: 4px; height: 120px;
+      width: 4px; height: 110px;
       background: linear-gradient(to bottom, #888, #bbb, #555);
-      position: absolute; right: 20px; top: 20px;
+      position: absolute; right: 18px; top: 18px;
       transform: rotate(12deg);
     }
 
     .tonearm-headshell {
-      width: 14px; height: 22px;
+      width: 12px; height: 20px;
       background: var(--accent-orange);
-      position: absolute; left: 20px; bottom: 10px;
+      position: absolute; left: 18px; bottom: 10px;
       border-radius: 2px;
     }
 
-    /* Action Trigger Bar */
     .hero-actions {
       display: flex;
       gap: 12px;
@@ -289,7 +294,7 @@
 
     .crate-horizontal-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 14px;
     }
 
@@ -348,7 +353,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Overlay Trays (Click-Outside Enabled) */
+    /* Modal Overlays */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
@@ -361,15 +366,13 @@
       padding: 20px;
     }
 
-    .modal-overlay.open {
-      display: flex;
-    }
+    .modal-overlay.open { display: flex; }
 
     .modal-content {
       background: #121218;
       border: 2px solid var(--accent-orange);
       padding: 24px;
-      max-width: 600px;
+      max-width: 550px;
       width: 100%;
       position: relative;
       box-shadow: 0 0 30px rgba(255, 85, 0, 0.2);
@@ -394,12 +397,10 @@
       color: var(--accent-orange);
     }
 
-    /* Gatefold Drawer Inside Modal */
     .gatefold-header {
       display: flex;
       gap: 16px;
       align-items: center;
-      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
@@ -411,10 +412,7 @@
       flex-shrink: 0;
     }
 
-    .gatefold-info {
-      min-width: 0;
-      flex: 1;
-    }
+    .gatefold-info { min-width: 0; flex: 1; }
 
     .gatefold-info h3 {
       font-size: clamp(12px, 2vw, 15px);
@@ -445,7 +443,6 @@
       white-space: nowrap;
     }
 
-    /* Telemetry Canvas inside Modal */
     .analyser-canvas-container {
       width: 100%;
       height: 180px;
@@ -483,33 +480,33 @@
       border-color: var(--accent-orange);
     }
 
-    /* Responsive Deck Controller */
+    /* Fixed Bottom Hardware Deck Controller */
     .deck-controller {
       position: fixed;
       bottom: 0; left: 0; width: 100%;
+      max-height: 68px;
       background: #0e0e12;
       border-top: 3px solid var(--accent-orange);
-      padding: 12px 20px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       z-index: 200;
       box-shadow: 0 -8px 24px rgba(0,0,0,0.6);
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .deck-track-info {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-width: 180px;
-      flex: 1 1 200px;
+      gap: 10px;
+      width: 220px;
+      flex-shrink: 0;
       overflow: hidden;
     }
 
     .deck-thumb {
-      width: 40px; height: 40px;
+      width: 36px; height: 36px;
       background-size: cover;
       background-position: center;
       border: 1px solid var(--accent-orange);
@@ -536,17 +533,17 @@
     .deck-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .btn-deck {
       background: #181820;
-      border: 2px solid var(--tile-border);
+      border: 1px solid var(--tile-border);
       color: var(--text-main);
       font-family: var(--font-pixel);
-      font-size: 10px;
-      padding: 8px 14px;
+      font-size: 9px;
+      padding: 6px 10px;
       cursor: pointer;
     }
 
@@ -561,24 +558,46 @@
       border-color: var(--accent-orange);
     }
 
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #141419;
+      border: 1px solid var(--tile-border);
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .volume-label {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--accent-orange);
+    }
+
+    .volume-slider {
+      width: 60px;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+    }
+
     .progress-bar-container {
-      flex: 2 1 300px;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 200px;
+      gap: 3px;
+      min-width: 140px;
     }
 
     .time-stamps {
       display: flex;
       justify-content: space-between;
-      font-size: 9px;
+      font-size: 8px;
       color: var(--text-muted);
       font-family: var(--font-pixel);
     }
 
     .progress-track {
-      width: 100%; height: 8px;
+      width: 100%; height: 6px;
       background: #181820;
       border: 1px solid var(--tile-border);
       cursor: pointer;
@@ -588,7 +607,7 @@
     .progress-fill {
       height: 100%; width: 0%;
       background: var(--accent-orange);
-      box-shadow: 0 0 8px var(--accent-orange-glow);
+      box-shadow: 0 0 6px var(--accent-orange-glow);
     }
 
     /* Start Overlay */
@@ -624,28 +643,9 @@
       box-shadow: 0 0 20px var(--accent-orange-glow);
     }
 
-    /* Breakpoint Fixes for Narrow Windows */
-    @media (max-width: 840px) {
-      .deck-controller {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        padding: 10px 14px;
-      }
-
-      .deck-track-info {
-        justify-content: center;
-        text-align: center;
-      }
-
-      .progress-bar-container {
-        width: 100%;
-        max-width: 100%;
-      }
-
-      .deck-controls {
-        justify-content: center;
-      }
+    @media (max-width: 768px) {
+      .volume-box { display: none; }
+      .deck-track-info { width: 140px; }
     }
   </style>
 </head>
@@ -653,7 +653,7 @@
 
   <div class="crt-overlay"></div>
 
-  <!-- SoundCloud Hidden Engine -->
+  <!-- SoundCloud Hidden Engine Frame -->
   <iframe id="sc-engine" 
           src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=false" 
           allow="autoplay *; encrypted-media *" 
@@ -686,15 +686,17 @@
     <div class="hero-stage">
       <canvas class="hero-bg-canvas" id="heroBgCanvas"></canvas>
       
-      <div class="tonearm" id="tonearm">
-        <div class="tonearm-base"></div>
-        <div class="tonearm-arm"></div>
-        <div class="tonearm-headshell"></div>
-      </div>
-      
-      <div class="turntable-platter" id="platter">
-        <div class="vinyl-grooves"></div>
-        <div class="vinyl-center-label" id="vinylCenterLabel"></div>
+      <div class="turntable-wrapper" id="turntableWrapper">
+        <div class="tonearm" id="tonearm">
+          <div class="tonearm-base"></div>
+          <div class="tonearm-arm"></div>
+          <div class="tonearm-headshell"></div>
+        </div>
+        
+        <div class="turntable-platter" id="platter">
+          <div class="vinyl-grooves"></div>
+          <div class="vinyl-center-label" id="vinylCenterLabel"></div>
+        </div>
       </div>
 
       <div class="hero-actions">
@@ -709,9 +711,7 @@
         <span>01 // VINYL CRATE RACK</span>
         <span style="font-size: 9px; color: var(--text-muted);">SELECT RECORD TO MOUNT</span>
       </div>
-      <div class="crate-horizontal-grid" id="crateGrid">
-        <!-- Dynamically populated from JS -->
-      </div>
+      <div class="crate-horizontal-grid" id="crateGrid"></div>
     </div>
   </main>
 
@@ -731,9 +731,6 @@
           </div>
         </div>
       </div>
-      <p style="font-size: 11px; color: var(--text-muted); line-height: 1.6;" id="gatefoldDescription">
-        Select any record from the crate shelf to mount it onto the hero platter.
-      </p>
     </div>
   </div>
 
@@ -771,6 +768,11 @@
       <button class="btn-deck" onclick="nextTrack()">►►</button>
     </div>
 
+    <div class="volume-box">
+      <span class="volume-label">VOL</span>
+      <input type="range" class="volume-slider" min="0" max="100" value="100" oninput="changeVolume(this.value)">
+    </div>
+
     <div class="progress-bar-container">
       <div class="time-stamps">
         <span id="currentTime">0:00</span>
@@ -793,8 +795,7 @@
         key: "5A (Fm)",
         fallbackDuration: "2:45",
         url: "https://soundcloud.com/anthonyoki/alwaysbewithyou",
-        artwork: "https://i1.sndcdn.com/artworks-000678912345-large.jpg",
-        desc: "Lo-fi ambient drum & bass chop layered with ethereal vocal textures and vinyl crackle dynamics."
+        artwork: "https://i1.sndcdn.com/artworks-000678912345-large.jpg"
       },
       {
         id: "track-2",
@@ -805,8 +806,7 @@
         key: "1A (Abm)",
         fallbackDuration: "2:30",
         url: "https://soundcloud.com/anthonyoki/playboi-carti-lil-uzi-vert",
-        artwork: "https://i1.sndcdn.com/artworks-000678954321-large.jpg",
-        desc: "High-energy 150 BPM trap-synth flip featuring sub-bass heavy drops and vocal chop manipulations."
+        artwork: "https://i1.sndcdn.com/artworks-000678954321-large.jpg"
       },
       {
         id: "track-3",
@@ -817,8 +817,7 @@
         key: "8A (Am)",
         fallbackDuration: "5:12",
         url: "https://soundcloud.com/anthonyoki/mac-miller-so-it-goes-remix",
-        artwork: "https://i1.sndcdn.com/artworks-000678988888-large.jpg",
-        desc: "Atmospheric homage remix exploring synth swells, dynamic percussion cuts, and lush chords."
+        artwork: "https://i1.sndcdn.com/artworks-000678988888-large.jpg"
       },
       {
         id: "track-4",
@@ -829,8 +828,7 @@
         key: "11A (F#m)",
         fallbackDuration: "3:15",
         url: "https://soundcloud.com/anthonyoki/mac-miller-diablo-gekk-remix",
-        artwork: "https://i1.sndcdn.com/artworks-000678999999-large.jpg",
-        desc: "Bouncy sample-driven hip-hop reconstruction with tight acoustic drum breaks and sub-bass resonance."
+        artwork: "https://i1.sndcdn.com/artworks-000678999999-large.jpg"
       }
     ];
 
@@ -840,15 +838,12 @@
     let analyserMode = 'bars';
     let canvas, ctx;
     let heroCanvas, heroCtx;
+    let currentPosMs = 0;
 
-    // Click Outside Modal Handler
     function handleBackdropClick(event, modalId) {
-      if (event.target.id === modalId) {
-        closeModal(modalId);
-      }
+      if (event.target.id === modalId) closeModal(modalId);
     }
 
-    // Escape key listener for closing open modals
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeModal('gatefoldModal');
@@ -901,6 +896,7 @@
 
       widget.bind(SC.Widget.Events.PLAY_PROGRESS, (data) => {
         if (!data || isNaN(data.relativePosition)) return;
+        currentPosMs = data.currentPosition || 0;
         const pct = (data.relativePosition * 100).toFixed(2);
         document.getElementById('progressFill').style.width = `${pct}%`;
         document.getElementById('currentTime').innerText = formatTime(data.currentPosition / 1000);
@@ -965,7 +961,6 @@
       document.getElementById('specBpm').innerText = `${track.bpm} BPM`;
       document.getElementById('specKey').innerText = `KEY: ${track.key}`;
       document.getElementById('specType').innerText = track.type.toUpperCase();
-      document.getElementById('gatefoldDescription').innerText = track.desc;
 
       document.getElementById('deckThumb').style.backgroundImage = `url('${track.artwork}')`;
       document.getElementById('deckTitle').innerText = track.title;
@@ -1000,6 +995,10 @@
         platter.classList.remove('spinning');
         tonearm.classList.remove('active');
       }
+    }
+
+    function changeVolume(val) {
+      if (widget) widget.setVolume(val);
     }
 
     function prevTrack() {
@@ -1044,20 +1043,40 @@
 
     function drawHeroCanvas() {
       requestAnimationFrame(drawHeroCanvas);
-      if (!heroCtx) return;
+      if (!heroCtx || !heroCanvas) return;
 
-      heroCtx.fillStyle = 'rgba(11, 11, 14, 0.2)';
+      heroCtx.fillStyle = 'rgba(11, 11, 14, 0.25)';
       heroCtx.fillRect(0, 0, heroCanvas.width, heroCanvas.height);
 
       if (isPlaying) {
+        const platter = document.getElementById('platter');
+        if (!platter) return;
+
+        const pRect = platter.getBoundingClientRect();
+        const cRect = heroCanvas.getBoundingClientRect();
+
+        const centerX = (pRect.left + pRect.width / 2) - cRect.left;
+        const centerY = (pRect.top + pRect.height / 2) - cRect.top;
+
         const bpm = gekkoCatalog[currentTrackIndex].bpm || 120;
-        const pulse = Math.abs(Math.sin(Date.now() * (bpm / 60000) * Math.PI));
-        
-        heroCtx.strokeStyle = `rgba(255, 85, 0, ${pulse * 0.4})`;
-        heroCtx.lineWidth = 2;
+        const bps = bpm / 60;
+        const sec = currentPosMs / 1000;
+        const beatPhase = (sec * bps) % 1;
+        const kickPulse = Math.pow(1 - beatPhase, 3);
+
+        const radius = (pRect.width / 2) + 10 + kickPulse * 45;
+
+        const grad = heroCtx.createRadialGradient(
+          centerX, centerY, pRect.width / 4,
+          centerX, centerY, radius
+        );
+        grad.addColorStop(0, 'rgba(255, 85, 0, 0.45)');
+        grad.addColorStop(1, 'rgba(255, 85, 0, 0)');
+
+        heroCtx.fillStyle = grad;
         heroCtx.beginPath();
-        heroCtx.arc(heroCanvas.width / 2, heroCanvas.height / 2, 120 + pulse * 40, 0, Math.PI * 2);
-        heroCtx.stroke();
+        heroCtx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        heroCtx.fill();
       }
     }
 
@@ -1078,15 +1097,19 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const bpm = gekkoCatalog[currentTrackIndex].bpm || 120;
-      const beatFreq = (bpm / 60) * 0.001;
+      const bps = bpm / 60;
+      const sec = currentPosMs / 1000;
+      const beatPhase = (sec * bps) % 1;
+      const kickPulse = Math.pow(1 - beatPhase, 3);
       const numBars = 24;
 
       if (analyserMode === 'bars') {
         const barWidth = (canvas.width / numBars) - 2;
         for (let i = 0; i < numBars; i++) {
-          let heightVal = 15;
+          let heightVal = 4;
           if (isPlaying) {
-            heightVal = Math.abs(Math.sin(Date.now() * beatFreq * Math.PI + i * 0.3)) * (canvas.height - 20) + 10;
+            const harmonic = Math.sin((sec * bps * Math.PI * 2) + i * 0.4);
+            heightVal = (kickPulse * 0.65 + Math.abs(harmonic) * 0.35) * (canvas.height - 15) + 6;
           }
           const x = i * (barWidth + 2);
           const y = canvas.height - heightVal;
@@ -1101,8 +1124,8 @@
         const sliceWidth = canvas.width / numBars;
         let x = 0;
         for (let i = 0; i < numBars; i++) {
-          const v = isPlaying ? Math.sin(Date.now() * beatFreq * Math.PI + i * 0.5) : 0;
-          const y = (canvas.height / 2) + v * 30;
+          const v = isPlaying ? Math.sin((sec * bps * Math.PI * 2) + i * 0.5) * kickPulse : 0;
+          const y = (canvas.height / 2) + v * 35;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           x += sliceWidth;
         }
@@ -1110,8 +1133,8 @@
       } else if (analyserMode === 'waterfall') {
         const step = canvas.width / numBars;
         for (let i = 0; i < numBars; i++) {
-          const val = isPlaying ? Math.abs(Math.sin(Date.now() * beatFreq * Math.PI + i * 0.2)) * 255 : 30;
-          ctx.fillStyle = `rgb(${Math.floor(val)}, ${Math.floor(val * 0.3)}, 0)`;
+          const val = isPlaying ? Math.floor((kickPulse * 0.7 + Math.random() * 0.3) * 255) : 20;
+          ctx.fillStyle = `rgb(${val}, ${Math.floor(val * 0.3)}, 0)`;
           ctx.fillRect(i * step, canvas.height / 2 - val / 4, step - 1, val / 2);
         }
       }
