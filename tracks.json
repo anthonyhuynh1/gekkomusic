@@ -1,0 +1,46 @@
+[
+  {
+    "id": "always-be-with-you",
+    "title": "Always Be With You",
+    "artist": "gekkō",
+    "type": "Single",
+    "bpm": 84,
+    "key": "5A (Fm)",
+    "audioUrl": "./audio/always-be-with-you.mp3",
+    "scUrl": "https://soundcloud.com/anthonyoki/alwaysbewithyou",
+    "artwork": "https://i1.sndcdn.com/artworks-000678912345-large.jpg"
+  },
+  {
+    "id": "shoota-flip",
+    "title": "Shoota (gekkō Flip)",
+    "artist": "Playboi Carti & Lil Uzi Vert",
+    "type": "Remix / Flip",
+    "bpm": 150,
+    "key": "1A (Abm)",
+    "audioUrl": "./audio/shoota-flip.mp3",
+    "scUrl": "https://soundcloud.com/anthonyoki/playboi-carti-lil-uzi-vert",
+    "artwork": "https://i1.sndcdn.com/artworks-000678954321-large.jpg"
+  },
+  {
+    "id": "so-it-goes-remix",
+    "title": "So It Goes (gekkō Remix)",
+    "artist": "Mac Miller",
+    "type": "Remix",
+    "bpm": 140,
+    "key": "8A (Am)",
+    "audioUrl": "./audio/so-it-goes-remix.mp3",
+    "scUrl": "https://soundcloud.com/anthonyoki/mac-miller-so-it-goes-remix",
+    "artwork": "https://i1.sndcdn.com/artworks-000678988888-large.jpg"
+  },
+  {
+    "id": "diablo-remix",
+    "title": "Diablo (gekkō Remix)",
+    "artist": "Mac Miller",
+    "type": "Remix",
+    "bpm": 92,
+    "key": "11A (F#m)",
+    "audioUrl": "./audio/diablo-remix.mp3",
+    "scUrl": "https://soundcloud.com/anthonyoki/mac-miller-diablo-gekk-remix",
+    "artwork": "https://i1.sndcdn.com/artworks-000678999999-large.jpg"
+  }
+]

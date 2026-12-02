@@ -1,9 +1,6 @@
-make vinyl player section full screen
+2/12/2026 Bugs fixed:
+- Play button
+- Layout
 
-smooth scroll to vinyl crate (and arrow button to navigate to it)
 
-space to pause and play
-
-audio spectrum analyzer below info
-
-volume buged, when at low volume and paused then played, it can be heard
+Changes to be made:
