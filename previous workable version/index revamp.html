@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gekkō // 16-Bit Digital Vinyl</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+    :root {
+      --bg-color: #000000;
+      --surface-glass: rgba(10, 10, 14, 0.88);
+      --tile-border: rgba(255, 255, 255, 0.12);
+      --tile-border-strong: rgba(255, 255, 255, 0.22);
+      --text-main: #f5f5f2;
+      --text-muted: #888898;
+      --accent-orange: #ff5500;
+      --accent-orange-soft: rgba(255, 85, 0, 0.16);
+      --accent-orange-glow: rgba(255, 85, 0, 0.45);
+      --tek-green: #38ff8a;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-mono: 'Space Mono', monospace;
+      --header-h: 74px;
+      --deck-h: 84px;
+      --drawer-w: clamp(320px, 24vw, 440px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: #000000;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      min-height: 100dvh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Full-Page Character Flower Background Canvas */
+    canvas#glyphFlowerBg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.82;
+    }
+
+    /* Subtle CRT Scanline Layer */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%);
+      background-size: 100% 3px;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.28;
+    }
+
+    /* Header Navbar */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: var(--header-h);
+      padding: 0 28px;
+      background: rgba(5, 5, 8, 0.85);
+      border-bottom: 1px solid var(--tile-border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      gap: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .btn-drawer-toggle {
+      background: rgba(17, 17, 24, 0.9);
+      border: 1px solid var(--tile-border-strong);
+      color: var(--accent-orange);
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-drawer-toggle:hover {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 16px var(--accent-orange-glow);
+      transform: translateY(-1px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      perspective: 800px;
+    }
+
+    .brand-logo-wrap {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotateLogo 8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes rotateLogo {
+      0% { transform: rotateY(0deg); }
+      50% { transform: rotateY(180deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    .brand-logo {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ff5500, #ff0077, #aa00ff, #00d4ff, #38ff8a, #ff5500);
+      background-size: 300% 300%;
+      animation: iridescentShift 4.5s linear infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+      box-shadow: 0 0 14px rgba(255, 85, 0, 0.35);
+    }
+
+    @keyframes iridescentShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .brand-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(12px, 1.8vw, 15px);
+      letter-spacing: 1px;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-scope-toggle {
+      background: rgba(17, 17, 24, 0.9);
+      border: 1px solid var(--tile-border-strong);
+      color: var(--tek-green);
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-scope-toggle:hover,
+    .btn-scope-toggle.active {
+      border-color: var(--tek-green);
+      box-shadow: 0 0 12px rgba(56, 255, 138, 0.35);
+    }
+
+    .external-links {
+      display: flex;
+      gap: 10px;
+    }
+
+    .link-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(17, 17, 24, 0.9);
+      border: 1px solid var(--tile-border);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 9px;
+      font-family: var(--font-pixel);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .link-badge:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    /* CENTER-STAGE SPINNING VINYL PLATTER */
+    .center-stage {
+      position: fixed;
+      inset: var(--header-h) 0 var(--deck-h) 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.drawer-open .center-stage {
+      transform: translateX(calc(var(--drawer-w) * 0.22));
+    }
+
+    .turntable-platter {
+      width: clamp(260px, min(50vh, 44vw), 500px);
+      height: clamp(260px, min(50vh, 44vw), 500px);
+      border-radius: 50%;
+      background: radial-gradient(circle, #24242e 0%, #101016 66%, #050507 100%);
+      border: 6px solid #1c1c26;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 45px rgba(0, 0, 0, 0.95),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .turntable-platter:hover {
+      box-shadow:
+        0 0 55px rgba(255, 85, 0, 0.45),
+        0 0 0 2px var(--accent-orange);
+      transform: scale(1.025);
+    }
+
+    .turntable-platter.spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .vinyl-grooves {
+      position: absolute;
+      width: 90%;
+      height: 90%;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow:
+        inset 0 0 0 14px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 36px rgba(255, 255, 255, 0.02);
+      pointer-events: none;
+    }
+
+    .vinyl-center-label {
+      width: clamp(96px, min(16vh, 15vw), 165px);
+      height: clamp(96px, min(16vh, 15vw), 165px);
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      background-color: #1b1b24;
+      border: 4px solid var(--accent-orange);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.85);
+    }
+
+    .vinyl-center-label::after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      background: var(--bg-color);
+      border-radius: 50%;
+      border: 2px solid #555;
+    }
+
+    /* POP-UP TRACK INFO MODAL (REVEALED ON VINYL CLICK) */
+    .track-info-popup {
+      position: fixed;
+      top: calc(var(--header-h) + 24px);
+      right: 28px;
+      width: 320px;
+      background: var(--surface-glass);
+      border: 1px solid var(--tile-border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(14px);
+      padding: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateX(380px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .track-info-popup.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--accent-orange);
+      border-bottom: 1px solid var(--tile-border);
+      padding-bottom: 8px;
+    }
+
+    .popup-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .popup-close-btn:hover {
+      color: var(--accent-orange);
+    }
+
+    .popup-body {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .popup-thumb {
+      width: 64px;
+      height: 64px;
+      background-size: cover;
+      background-position: center;
+      background-color: #1a1a22;
+      border: 1px solid var(--accent-orange);
+      flex-shrink: 0;
+    }
+
+    .popup-meta h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .popup-meta p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .popup-specs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .popup-spec-tag {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange);
+      padding: 3px 6px;
+      border: 1px solid rgba(255, 85, 0, 0.28);
+    }
+
+    .popup-sc-btn {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      padding: 8px 10px;
+      background: rgba(20, 20, 28, 0.95);
+      border: 1px solid var(--tile-border);
+      color: var(--accent-orange);
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .popup-sc-btn:hover {
+      border-color: var(--accent-orange);
+      background: var(--accent-orange-soft);
+    }
+
+    /* MOVEABLE & RESIZABLE SCOPE WINDOW */
+    .scope-overlay-window {
+      position: fixed;
+      width: 340px;
+      height: 160px;
+      min-width: 260px;
+      min-height: 130px;
+      max-width: 90vw;
+      max-height: 50vh;
+      background: var(--surface-glass);
+      border: 1px solid var(--tile-border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(14px);
+      padding: 10px;
+      z-index: 180;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+      resize: both;
+      overflow: hidden;
+    }
+
+    .scope-overlay-window.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scope-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--tile-border);
+    }
+
+    .scope-title {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--tek-green);
+    }
+
+    .scope-mode-bar {
+      display: flex;
+      gap: 4px;
+    }
+
+    .scope-toggle-btn {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      padding: 4px 7px;
+      background: #121218;
+      color: var(--text-muted);
+      border: 1px solid var(--tile-border);
+      cursor: pointer;
+    }
+
+    .scope-toggle-btn.active {
+      background: var(--accent-orange);
+      color: #000;
+      border-color: var(--accent-orange);
+    }
+
+    .stage-scope-canvas-wrap {
+      flex: 1;
+      width: 100%;
+      background: #050708;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    canvas#stageScopeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* EXTENDABLE LEFT SIDE VINYL CRATE DRAWER */
+    .crate-drawer {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      width: var(--drawer-w);
+      height: calc(100vh - var(--header-h) - var(--deck-h));
+      background: rgba(8, 8, 12, 0.94);
+      border-right: 1px solid var(--tile-border-strong);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(16px);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), width 0.3s ease;
+      transform: translateX(-100%);
+    }
+
+    .crate-drawer.open {
+      transform: translateX(0);
+    }
+
+    .crate-drawer.wide-mode {
+      --drawer-w: clamp(420px, 36vw, 600px);
+    }
+
+    .drawer-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--tile-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--accent-orange);
+    }
+
+    .drawer-top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      padding: 5px 9px;
+      background: rgba(18, 18, 26, 0.9);
+      border: 1px solid var(--tile-border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover,
+    .filter-pill.active {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+      background: var(--accent-orange-soft);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .crate-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background: rgba(13, 13, 18, 0.9);
+      border: 1px solid var(--tile-border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .crate-item:hover,
+    .crate-item.active {
+      border-color: var(--accent-orange);
+      background: rgba(22, 22, 30, 0.95);
+      transform: translateX(4px);
+    }
+
+    .crate-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--accent-orange);
+    }
+
+    .crate-item-thumb {
+      width: 42px;
+      height: 42px;
+      background-size: cover;
+      background-position: center;
+      background-color: #1a1a22;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .crate-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .crate-item-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crate-item-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reorder-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      opacity: 0.5;
+    }
+
+    .crate-item:hover .reorder-btns {
+      opacity: 1;
+    }
+
+    .btn-reorder {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 8px;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .btn-reorder:hover {
+      color: var(--accent-orange);
+    }
+
+    .drawer-edge-handle {
+      position: absolute;
+      right: -24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 54px;
+      background: rgba(12, 12, 18, 0.94);
+      border: 1px solid var(--tile-border-strong);
+      border-left: none;
+      color: var(--accent-orange);
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* BOTTOM HARDWARE DECK CONTROLLER */
+    .deck-controller {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: var(--deck-h);
+      background: rgba(8, 8, 12, 0.96);
+      border-top: 1px solid var(--tile-border-strong);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 85, 0, 0.35);
+      backdrop-filter: blur(12px);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 200;
+      gap: 16px;
+    }
+
+    .deck-track-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 245px;
+      flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .deck-track-info:hover {
+      opacity: 0.85;
+    }
+
+    .deck-thumb {
+      width: 46px;
+      height: 46px;
+      background-size: cover;
+      background-position: center;
+      background-color: #1a1a22;
+      border: 1px solid rgba(255, 85, 0, 0.65);
+      flex-shrink: 0;
+    }
+
+    .deck-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-artist {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-deck {
+      background: #15151d;
+      border: 1px solid var(--tile-border);
+      color: var(--text-main);
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-deck:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    .btn-deck.primary {
+      background: var(--accent-orange);
+      color: #000;
+      border-color: var(--accent-orange);
+      padding: 8px 14px;
+    }
+
+    .btn-deck.toggle-pill {
+      font-size: 8px;
+      padding: 9px 10px;
+    }
+
+    .btn-deck.toggle-pill.active {
+      background: rgba(255, 85, 0, 0.18);
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    .btn-deck.toggle-pill:not(.active) {
+      color: var(--text-muted);
+      border-color: var(--tile-border);
+    }
+
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #121218;
+      border: 1px solid var(--tile-border);
+      padding: 6px 10px;
+      flex-shrink: 0;
+    }
+
+    .volume-label {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--accent-orange);
+    }
+
+    .volume-slider {
+      width: 72px;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 140px;
+    }
+
+    .time-stamps {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--text-muted);
+      font-family: var(--font-pixel);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #16161e;
+      border: 1px solid var(--tile-border);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 8px var(--accent-orange-glow);
+    }
+
+    /* Start Overlay */
+    .start-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      gap: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .start-overlay h1 {
+      font-family: var(--font-pixel);
+      font-size: clamp(14px, 3vw, 18px);
+      color: var(--accent-orange);
+      line-height: 1.6;
+    }
+
+    .btn-start {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      padding: 14px 24px;
+      background: var(--accent-orange);
+      color: #000;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--accent-orange-glow);
+    }
+
+    /* Responsive Mobile Guardrails */
+    @media (max-width: 768px) {
+      :root {
+        --drawer-w: 86vw;
+        --header-h: 66px;
+        --deck-h: 74px;
+      }
+
+      body.drawer-open .center-stage {
+        transform: translateX(0);
+      }
+
+      .volume-box,
+      .progress-bar-container,
+      .btn-deck.toggle-pill,
+      .external-links {
+        display: none;
+      }
+
+      .track-info-popup {
+        width: calc(100vw - 32px);
+        left: 16px;
+        right: 16px;
+      }
+
+      .scope-overlay-window {
+        left: 16px !important;
+        right: 16px !important;
+        width: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Dynamic Monochrome 3D gekkō Character Flower Background -->
+  <canvas id="glyphFlowerBg"></canvas>
+
+  <div class="crt-overlay"></div>
+  <audio id="audioEngine" preload="metadata" crossorigin="anonymous"></audio>
+
+  <!-- Start Modal Overlay -->
+  <div class="start-overlay" id="startOverlay">
+    <h1>gekkō // DIGITAL VINYL STAGE<br><span style="font-size: 11px; color: var(--text-main);">Interactive Audio Showcase</span></h1>
+    <button class="btn-start" onclick="initAudioSystem()">[ ENTER STAGE ]</button>
+  </div>
+
+  <!-- Header Navbar -->
+  <header>
+    <div class="header-left">
+      <button type="button" class="btn-drawer-toggle" onclick="toggleDrawer()" title="Toggle Vinyl Crate Drawer">
+        <span>☰ CRATE</span>
+      </button>
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <div class="brand-logo"></div>
+        </div>
+        <div>
+          <div class="brand-title">gekkō</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="btn-scope-toggle" id="btnScopeToggle" onclick="toggleScopeWindow()">[SCOPE]</button>
+      <div class="external-links">
+        <a href="https://soundcloud.com/anthonyoki" target="_blank" class="link-badge">SOUNDCLOUD</a>
+        <a href="https://youtube.com/@gekkoremix" target="_blank" class="link-badge">YOUTUBE</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Center Stage: Floating Spinning Vinyl Platter -->
+  <div class="center-stage">
+    <div class="turntable-platter" id="platter" onclick="toggleInfoPopup()" title="Click to view track details">
+      <div class="vinyl-grooves"></div>
+      <div class="vinyl-center-label" id="vinylCenterLabel"></div>
+    </div>
+  </div>
+
+  <!-- Track Info Pop-Up Modal -->
+  <div class="track-info-popup" id="trackInfoPopup">
+    <div class="popup-header">
+      <span>MOUNTED RECORD</span>
+      <button type="button" class="popup-close-btn" onclick="toggleInfoPopup()">✕</button>
+    </div>
+    <div class="popup-body">
+      <div class="popup-thumb" id="popupThumb"></div>
+      <div class="popup-meta">
+        <h3 id="popupTitle">Select a Track</h3>
+        <p id="popupArtist">gekkō</p>
+        <div class="popup-specs">
+          <span class="popup-spec-tag" id="popupBpm">-- BPM</span>
+          <span class="popup-spec-tag" id="popupKey">KEY: --</span>
+          <span class="popup-spec-tag" id="popupType">SINGLE</span>
+        </div>
+      </div>
+    </div>
+    <a id="popupScLink" href="#" target="_blank" class="popup-sc-btn">LISTEN ON SOUNDCLOUD ↗</a>
+  </div>
+
+  <!-- Moveable & Resizable Scope Window -->
+  <div class="scope-overlay-window" id="scopeOverlayWindow">
+    <div class="scope-header" id="scopeDragHeader">
+      <span class="scope-title">760 / SPECTRUM SCOPE</span>
+      <div class="scope-mode-bar">
+        <button type="button" class="scope-toggle-btn active" id="btnSpecMode" onclick="setScopeMode('spectrum')">SPEC</button>
+        <button type="button" class="scope-toggle-btn" id="btnTekMode" onclick="setScopeMode('tektronix')">760</button>
+        <button type="button" class="popup-close-btn" onclick="toggleScopeWindow()" style="margin-left: 4px;">✕</button>
+      </div>
+    </div>
+    <div class="stage-scope-canvas-wrap">
+      <canvas id="stageScopeCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Extendable Left Side Vinyl Crate Drawer -->
+  <aside class="crate-drawer" id="crateDrawer">
+    <button type="button" class="drawer-edge-handle" onclick="toggleDrawer()" title="Collapse Crate Drawer">
+      <span id="drawerHandleIcon">◀</span>
+    </button>
+
+    <div class="drawer-header">
+      <div class="drawer-top-row">
+        <span>VINYL CRATE GALLERY</span>
+        <div class="drawer-top-actions">
+          <button type="button" class="filter-pill" id="btnWidenDrawer" onclick="toggleWidenDrawer()" title="Widen crate panel">⇄ WIDE</button>
+          <button type="button" class="popup-close-btn" onclick="toggleDrawer()">✕</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <button type="button" class="filter-pill active" onclick="setFilter('ALL', this)">ALL</button>
+        <button type="button" class="filter-pill" onclick="setFilter('SINGLE', this)">SINGLES</button>
+        <button type="button" class="filter-pill" onclick="setFilter('REMIX', this)">REMIXES</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="crateList"></div>
+  </aside>
+
+  <!-- Hardware Deck Controller Bar -->
+  <div class="deck-controller">
+    <div class="deck-track-info" onclick="toggleInfoPopup()" title="Click to view track details">
+      <div class="deck-thumb" id="deckThumb"></div>
+      <div style="min-width:0;">
+        <div class="deck-title" id="deckTitle">Ready</div>
+        <div class="deck-artist" id="deckArtist">gekkō</div>
+      </div>
+    </div>
+
+    <div class="deck-controls">
+      <button type="button" class="btn-deck" onclick="prevTrack()">◄◄</button>
+      <button type="button" class="btn-deck primary" id="playBtn" onclick="togglePlay()">PLAY</button>
+      <button type="button" class="btn-deck" onclick="nextTrack()">►►</button>
+      <button type="button" class="btn-deck toggle-pill active" id="autoplayBtn" onclick="toggleAutoplay()" title="Auto-advance to next track">AUTO: ON</button>
+      <button type="button" class="btn-deck toggle-pill" id="shuffleBtn" onclick="toggleShuffle()" title="Shuffle catalog queue">SHUFFLE</button>
+    </div>
+
+    <div class="volume-box">
+      <span class="volume-label">VOL</span>
+      <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="100" oninput="changeVolume(this.value)">
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="time-stamps">
+        <span id="currentTime">0:00</span>
+        <span id="totalTime">0:00</span>
+      </div>
+      <div class="progress-track" onclick="seekAudio(event)">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fallbackCatalog = [
+      {
+        id: "always-be-with-you",
+        title: "Always Be With You",
+        artist: "gekkō",
+        type: "Single",
+        bpm: 84,
+        key: "5A (Fm)",
+        audioUrl: "./audio/always-be-with-you.mp3",
+        scUrl: "https://soundcloud.com/anthonyoki/alwaysbewithyou",
+        artwork: ""
+      },
+      {
+        id: "shoota-flip",
+        title: "Shoota (gekkō Flip)",
+        artist: "Playboi Carti & Lil Uzi Vert",
+        type: "Remix / Flip",
+        bpm: 150,
+        key: "1A (Abm)",
+        audioUrl: "./audio/shoota-flip.mp3",
+        scUrl: "https://soundcloud.com/anthonyoki/playboi-carti-lil-uzi-vert",
+        artwork: ""
+      },
+      {
+        id: "so-it-goes-remix",
+        title: "So It Goes (gekkō Remix)",
+        artist: "Mac Miller",
+        type: "Remix",
+        bpm: 140,
+        key: "8A (Am)",
+        audioUrl: "./audio/so-it-goes-remix.mp3",
+        scUrl: "https://soundcloud.com/anthonyoki/mac-miller-so-it-goes-remix",
+        artwork: ""
+      },
+      {
+        id: "diablo-remix",
+        title: "Diablo (gekkō Remix)",
+        artist: "Mac Miller",
+        type: "Remix",
+        bpm: 92,
+        key: "11A (F#m)",
+        audioUrl: "./audio/diablo-remix.mp3",
+        scUrl: "https://soundcloud.com/anthonyoki/mac-miller-diablo-gekk-remix",
+        artwork: ""
+      }
+    ];
+
+    let gekkoCatalog = [];
+    let activeFilter = 'ALL';
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let autoplayEnabled = true;
+    let shuffleEnabled = false;
+    let currentVolume = 100;
+    let audioEngine = null;
+    let audioCtx = null;
+    let analyser = null;
+    let sourceNode = null;
+    let freqData = null;
+    let timeData = null;
+    let peakHold = null;
+    let canvas = null;
+    let ctx = null;
+    let scopeMode = 'spectrum';
+    let systemEntered = false;
+
+    let bgCanvas = null;
+    let bgCtx = null;
+    let rigCanvas = null;
+    let rigCtx = null;
+
+    // Scope window dragging logic
+    let isDraggingScope = false;
+    let scopeDragOffsetX = 0;
+    let scopeDragOffsetY = 0;
+
+    function initLayoutState() {
+      const isDesktop = window.innerWidth > 768;
+      const drawer = document.getElementById('crateDrawer');
+      const handleIcon = document.getElementById('drawerHandleIcon');
+
+      if (isDesktop && drawer) {
+        drawer.classList.add('open');
+        document.body.classList.add('drawer-open');
+        if (handleIcon) handleIcon.innerText = '◀';
+      } else if (drawer) {
+        drawer.classList.remove('open');
+        document.body.classList.remove('drawer-open');
+        if (handleIcon) handleIcon.innerText = '▶';
+      }
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById('crateDrawer');
+      const handleIcon = document.getElementById('drawerHandleIcon');
+      if (!drawer) return;
+
+      drawer.classList.toggle('open');
+      const isOpen = drawer.classList.contains('open');
+      document.body.classList.toggle('drawer-open', isOpen);
+      if (handleIcon) handleIcon.innerText = isOpen ? '◀' : '▶';
+    }
+
+    function toggleWidenDrawer() {
+      const drawer = document.getElementById('crateDrawer');
+      const btn = document.getElementById('btnWidenDrawer');
+      if (!drawer) return;
+      drawer.classList.toggle('wide-mode');
+      const isWide = drawer.classList.contains('wide-mode');
+      if (btn) btn.classList.toggle('active', isWide);
+    }
+
+    function toggleInfoPopup() {
+      const popup = document.getElementById('trackInfoPopup');
+      if (popup) popup.classList.toggle('open');
+    }
+
+    function toggleScopeWindow() {
+      const scopeWin = document.getElementById('scopeOverlayWindow');
+      const btn = document.getElementById('btnScopeToggle');
+      if (!scopeWin) return;
+
+      const isOpening = !scopeWin.classList.contains('open');
+      scopeWin.classList.toggle('open');
+      if (btn) btn.classList.toggle('active', isOpening);
+
+      if (isOpening) {
+        // Center horizontally just above the bottom player bar
+        const winW = scopeWin.offsetWidth || 340;
+        const winH = scopeWin.offsetHeight || 160;
+        const deckH = 84;
+        const targetLeft = Math.max(16, (window.innerWidth - winW) / 2);
+        const targetTop = Math.max(80, window.innerHeight - deckH - winH - 18);
+
+        scopeWin.style.left = `${targetLeft}px`;
+        scopeWin.style.top = `${targetTop}px`;
+        resizeCanvas();
+      }
+    }
+
+    function setupScopeDrag() {
+      const win = document.getElementById('scopeOverlayWindow');
+      const header = document.getElementById('scopeDragHeader');
+      if (!win || !header) return;
+
+      header.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        isDraggingScope = true;
+        const rect = win.getBoundingClientRect();
+        scopeDragOffsetX = e.clientX - rect.left;
+        scopeDragOffsetY = e.clientY - rect.top;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDraggingScope) return;
+        const deckH = 84;
+        const headerH = 74;
+        let newX = e.clientX - scopeDragOffsetX;
+        let newY = e.clientY - scopeDragOffsetY;
+
+        newX = Math.max(10, Math.min(window.innerWidth - win.offsetWidth - 10, newX));
+        newY = Math.max(headerH + 10, Math.min(window.innerHeight - deckH - win.offsetHeight - 10, newY));
+
+        win.style.left = `${newX}px`;
+        win.style.top = `${newY}px`;
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDraggingScope = false;
+      });
+    }
+
+    function setFilter(filter, el) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.id !== 'btnWidenDrawer') btn.classList.remove('active');
+      });
+      if (el) el.classList.add('active');
+      renderCrateDrawer();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        if (!systemEntered) {
+          initAudioSystem();
+          return;
+        }
+        togglePlay();
+      }
+    });
+
+    function toggleAutoplay() {
+      autoplayEnabled = !autoplayEnabled;
+      const btn = document.getElementById('autoplayBtn');
+      if (btn) {
+        btn.innerText = autoplayEnabled ? 'AUTO: ON' : 'AUTO: OFF';
+        btn.classList.toggle('active', autoplayEnabled);
+      }
+    }
+
+    function toggleShuffle() {
+      shuffleEnabled = !shuffleEnabled;
+      const btn = document.getElementById('shuffleBtn');
+      if (btn) btn.classList.toggle('active', shuffleEnabled);
+    }
+
+    function setScopeMode(mode) {
+      scopeMode = mode;
+      const specBtn = document.getElementById('btnSpecMode');
+      const tekBtn = document.getElementById('btnTekMode');
+      if (specBtn) specBtn.classList.toggle('active', mode === 'spectrum');
+      if (tekBtn) tekBtn.classList.toggle('active', mode === 'tektronix');
+    }
+
+    function applyVolumeToEngine() {
+      if (!audioEngine) return;
+      audioEngine.volume = Math.max(0, Math.min(1, currentVolume / 100));
+    }
+
+    function applyArtworkBackground(el, artworkUrl) {
+      if (!el) return;
+      el.style.backgroundImage = artworkUrl ? `url('${artworkUrl}')` : 'none';
+    }
+
+    async function loadSoundCloudArtwork() {
+      for (const track of gekkoCatalog) {
+        if (!track.scUrl) continue;
+        try {
+          const res = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(track.scUrl)}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data.thumbnail_url) {
+            track.artwork = data.thumbnail_url.replace('-large', '-t500x500');
+          }
+        } catch (_) {}
+      }
+      renderCrateDrawer();
+      updateActiveTrackUI();
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch('./tracks.json');
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const parsed = await res.json();
+        gekkoCatalog = Array.isArray(parsed) && parsed.length ? parsed : fallbackCatalog.slice();
+      } catch (_) {
+        gekkoCatalog = fallbackCatalog.slice();
+      }
+
+      renderCrateDrawer();
+      mountTrack(0, false);
+      loadSoundCloudArtwork();
+    }
+
+    function renderCrateDrawer() {
+      const container = document.getElementById('crateList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      gekkoCatalog.forEach((item, index) => {
+        if (activeFilter === 'SINGLE' && item.type.toUpperCase().indexOf('SINGLE') === -1) return;
+        if (activeFilter === 'REMIX' && item.type.toUpperCase().indexOf('REMIX') === -1 && item.type.toUpperCase().indexOf('FLIP') === -1) return;
+
+        const div = document.createElement('div');
+        div.className = `crate-item ${index === currentTrackIndex ? 'active' : ''}`;
+        div.onclick = (e) => {
+          if (e.target.closest('.reorder-btns')) return;
+          mountTrack(index, true);
+        };
+
+        const bgStyle = item.artwork ? `style="background-image: url('${item.artwork}')"` : '';
+        div.innerHTML = `
+          <div class="crate-item-thumb" ${bgStyle}></div>
+          <div class="crate-item-info">
+            <div class="crate-item-title">${item.title}</div>
+            <div class="crate-item-meta">${item.artist}</div>
+          </div>
+          <div class="reorder-btns">
+            <button type="button" class="btn-reorder" onclick="reorderQueue(${index}, -1)" title="Move up in queue">▲</button>
+            <button type="button" class="btn-reorder" onclick="reorderQueue(${index}, 1)" title="Move down in queue">▼</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function reorderQueue(index, direction) {
+      const newIdx = index + direction;
+      if (newIdx < 0 || newIdx >= gekkoCatalog.length) return;
+      const temp = gekkoCatalog[index];
+      gekkoCatalog[index] = gekkoCatalog[newIdx];
+      gekkoCatalog[newIdx] = temp;
+
+      if (currentTrackIndex === index) currentTrackIndex = newIdx;
+      else if (currentTrackIndex === newIdx) currentTrackIndex = index;
+
+      renderCrateDrawer();
+    }
+
+    function ensureWebAudioGraph() {
+      if (!audioEngine) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.65;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        timeData = new Uint8Array(analyser.fftSize);
+        peakHold = new Float32Array(64);
+
+        try {
+          sourceNode = audioCtx.createMediaElementSource(audioEngine);
+          sourceNode.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        } catch (err) {
+          console.warn('MediaElementSource setup note:', err);
+        }
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function initAudioSystem() {
+      systemEntered = true;
+      document.getElementById('startOverlay').style.display = 'none';
+
+      audioEngine = document.getElementById('audioEngine');
+      const slider = document.getElementById('volumeSlider');
+      if (slider) currentVolume = Number(slider.value) || 0;
+      applyVolumeToEngine();
+
+      audioEngine.addEventListener('loadedmetadata', () => {
+        applyVolumeToEngine();
+        if (!isNaN(audioEngine.duration)) {
+          document.getElementById('totalTime').innerText = formatTime(audioEngine.duration);
+        }
+      });
+
+      audioEngine.addEventListener('play', () => {
+        applyVolumeToEngine();
+        setPlaybackState(true);
+      });
+
+      audioEngine.addEventListener('pause', () => {
+        setPlaybackState(false);
+      });
+
+      audioEngine.addEventListener('error', () => {
+        setPlaybackState(false);
+      });
+
+      audioEngine.addEventListener('timeupdate', () => {
+        if (!audioEngine.duration || isNaN(audioEngine.duration)) return;
+        const pct = ((audioEngine.currentTime / audioEngine.duration) * 100).toFixed(2);
+        document.getElementById('progressFill').style.width = `${pct}%`;
+        document.getElementById('currentTime').innerText = formatTime(audioEngine.currentTime);
+        document.getElementById('totalTime').innerText = formatTime(audioEngine.duration);
+      });
+
+      audioEngine.addEventListener('ended', () => {
+        if (autoplayEnabled) {
+          nextTrack(true);
+        } else {
+          setPlaybackState(false);
+        }
+      });
+
+      setupScopeCanvas();
+      setupScopeDrag();
+      initLayoutState();
+      loadCatalog();
+    }
+
+    function mountTrack(index, shouldPlay = true) {
+      if (!gekkoCatalog.length) return;
+      currentTrackIndex = index;
+      const track = gekkoCatalog[index];
+
+      renderCrateDrawer();
+      updateActiveTrackUI();
+
+      if (!audioEngine) return;
+
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('currentTime').innerText = '0:00';
+
+      if (!track.audioUrl) {
+        audioEngine.pause();
+        audioEngine.removeAttribute('src');
+        setPlaybackState(false);
+        return;
+      }
+
+      const targetUrl = new URL(track.audioUrl, window.location.href).href;
+      if (audioEngine.src !== targetUrl) {
+        audioEngine.src = track.audioUrl;
+        audioEngine.load();
+      }
+      applyVolumeToEngine();
+
+      if (shouldPlay) {
+        ensureWebAudioGraph();
+        audioEngine.play().then(() => {
+          applyVolumeToEngine();
+          setPlaybackState(true);
+        }).catch(() => setPlaybackState(false));
+      } else {
+        audioEngine.pause();
+        setPlaybackState(false);
+      }
+    }
+
+    function updateActiveTrackUI() {
+      const track = gekkoCatalog[currentTrackIndex];
+      if (!track) return;
+
+      applyArtworkBackground(document.getElementById('vinylCenterLabel'), track.artwork);
+      applyArtworkBackground(document.getElementById('popupThumb'), track.artwork);
+      applyArtworkBackground(document.getElementById('deckThumb'), track.artwork);
+
+      document.getElementById('popupTitle').innerText = track.title;
+      document.getElementById('popupArtist').innerText = track.artist;
+      document.getElementById('popupBpm').innerText = `${track.bpm} BPM`;
+      document.getElementById('popupKey').innerText = `KEY: ${track.key}`;
+      document.getElementById('popupType').innerText = (track.type || 'SINGLE').toUpperCase();
+
+      const scLink = document.getElementById('popupScLink');
+      if (scLink) {
+        if (track.scUrl) {
+          scLink.href = track.scUrl;
+          scLink.style.display = 'block';
+        } else {
+          scLink.style.display = 'none';
+        }
+      }
+
+      document.getElementById('deckTitle').innerText = track.title;
+      document.getElementById('deckArtist').innerText = track.artist;
+    }
+
+    function togglePlay() {
+      if (!audioEngine || !gekkoCatalog.length) return;
+      const track = gekkoCatalog[currentTrackIndex];
+      if (!track || !track.audioUrl) return;
+
+      if (!audioEngine.src) {
+        mountTrack(currentTrackIndex, true);
+        return;
+      }
+
+      ensureWebAudioGraph();
+      applyVolumeToEngine();
+
+      if (audioEngine.paused) {
+        audioEngine.play().then(() => {
+          applyVolumeToEngine();
+          setPlaybackState(true);
+        });
+      } else {
+        audioEngine.pause();
+        setPlaybackState(false);
+      }
+    }
+
+    function setPlaybackState(playing) {
+      isPlaying = playing;
+      const playBtn = document.getElementById('playBtn');
+      const platter = document.getElementById('platter');
+
+      if (isPlaying) {
+        playBtn.innerText = 'PAUSE';
+        platter.classList.add('spinning');
+      } else {
+        playBtn.innerText = 'PLAY';
+        platter.classList.remove('spinning');
+      }
+    }
+
+    function changeVolume(val) {
+      currentVolume = Number(val);
+      applyVolumeToEngine();
+    }
+
+    function prevTrack(forcePlay = isPlaying) {
+      if (!gekkoCatalog.length) return;
+      const newIdx = (currentTrackIndex - 1 + gekkoCatalog.length) % gekkoCatalog.length;
+      mountTrack(newIdx, forcePlay);
+    }
+
+    function nextTrack(forcePlay = isPlaying) {
+      if (!gekkoCatalog.length) return;
+      let newIdx;
+      if (shuffleEnabled && gekkoCatalog.length > 1) {
+        do {
+          newIdx = Math.floor(Math.random() * gekkoCatalog.length);
+        } while (newIdx === currentTrackIndex);
+      } else {
+        newIdx = (currentTrackIndex + 1) % gekkoCatalog.length;
+      }
+      mountTrack(newIdx, forcePlay);
+    }
+
+    function seekAudio(e) {
+      if (!audioEngine || !audioEngine.duration || isNaN(audioEngine.duration)) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickPos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audioEngine.currentTime = audioEngine.duration * clickPos;
+    }
+
+    function formatTime(seconds) {
+      if (isNaN(seconds) || seconds === null || seconds === undefined) return '0:00';
+      const min = Math.floor(seconds / 60);
+      const sec = Math.floor(seconds % 60);
+      return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    function setupScopeCanvas() {
+      canvas = document.getElementById('stageScopeCanvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+      resizeCanvas();
+      requestAnimationFrame(renderScope);
+    }
+
+    function resizeCanvas() {
+      if (!canvas || !canvas.parentElement) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getMusicallyWeightedBin(barIndex, totalBars, totalBins) {
+      if (!totalBins) return 0;
+      const norm = barIndex / Math.max(1, totalBars - 1);
+      const curved = Math.pow(norm, 1.55);
+      return Math.min(totalBins - 1, Math.floor(curved * (totalBins - 1)));
+    }
+
+    function drawSpectrumMode(width, height) {
+      ctx.fillStyle = '#050508';
+      ctx.fillRect(0, 0, width, height);
+
+      if (analyser && freqData) {
+        if (isPlaying) {
+          analyser.getByteFrequencyData(freqData);
+        } else {
+          for (let i = 0; i < freqData.length; i++) {
+            freqData[i] = Math.max(0, freqData[i] - 10);
+          }
+        }
+      }
+
+      const barCount = Math.max(20, Math.min(48, Math.floor(width / 14)));
+      if (!peakHold || peakHold.length < barCount) {
+        peakHold = new Float32Array(barCount);
+      }
+
+      const gap = 3;
+      const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
+      const usableHeight = Math.max(10, height - 10);
+      const segmentH = 4;
+      const segmentGap = 2;
+
+      for (let i = 0; i < barCount; i++) {
+        let rawVal = 0;
+        if (freqData && analyser) {
+          const binIdx = getMusicallyWeightedBin(i, barCount, analyser.frequencyBinCount);
+          rawVal = freqData[binIdx] / 255;
+        }
+
+        const barHeight = Math.max(2, rawVal * usableHeight);
+        const x = i * (barWidth + gap);
+
+        if (barHeight > peakHold[i]) {
+          peakHold[i] = barHeight;
+        } else {
+          peakHold[i] = Math.max(2, peakHold[i] - 0.75);
+        }
+
+        const activeSegments = Math.max(1, Math.floor(barHeight / (segmentH + segmentGap)));
+        for (let s = 0; s < activeSegments; s++) {
+          const segBottom = height - 3 - s * (segmentH + segmentGap);
+          const segTop = segBottom - segmentH;
+          if (segTop < 2) break;
+
+          const ratio = s / Math.max(1, Math.floor(usableHeight / (segmentH + segmentGap)));
+          if (ratio < 0.55) {
+            ctx.fillStyle = '#ff5500';
+          } else if (ratio < 0.82) {
+            ctx.fillStyle = '#ff9900';
+          } else {
+            ctx.fillStyle = '#00ff66';
+          }
+          ctx.fillRect(x, segTop, barWidth, segmentH);
+        }
+
+        const peakY = height - peakHold[i] - 5;
+        ctx.fillStyle = '#f4f4f0';
+        ctx.fillRect(x, peakY, barWidth, 2);
+      }
+    }
+
+    function drawTektronix760Mode(width, height) {
+      ctx.fillStyle = '#040a07';
+      ctx.fillRect(0, 0, width, height);
+
+      const midY = height / 2;
+      const midX = width / 2;
+      ctx.strokeStyle = 'rgba(56, 255, 138, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(width, midY);
+      ctx.moveTo(midX, 0);
+      ctx.lineTo(midX, height);
+      ctx.stroke();
+
+      if (!analyser || !timeData) return;
+      if (isPlaying) analyser.getByteTimeDomainData(timeData);
+
+      let startIdx = 0;
+      for (let i = 1; i < Math.floor(timeData.length * 0.5); i++) {
+        if (timeData[i - 1] < 128 && timeData[i] >= 128) {
+          startIdx = i;
+          break;
+        }
+      }
+
+      const usableSamples = Math.max(16, timeData.length - startIdx);
+      const ampScale = height * 0.4;
+
+      ctx.strokeStyle = '#7dffb3';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = 0; x < width; x++) {
+        const sampleOffset = Math.floor((x / Math.max(1, width - 1)) * (usableSamples - 1));
+        const sample = isPlaying ? (timeData[startIdx + sampleOffset] - 128) / 128 : 0;
+        const y = midY - sample * ampScale;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function renderScope() {
+      requestAnimationFrame(renderScope);
+      if (!ctx || !canvas || !canvas.parentElement) return;
+      const width = canvas.parentElement.clientWidth;
+      const height = canvas.parentElement.clientHeight;
+
+      if (scopeMode === 'tektronix') {
+        drawTektronix760Mode(width, height);
+      } else {
+        drawSpectrumMode(width, height);
+      }
+    }
+
+    // --- OPTION 1 ENGINE: DYNAMIC 3D CAMERA-ORBITING & NORMAL-LIGHT SHADED FLOWER ---
+    function setupFlowerBackground() {
+      bgCanvas = document.getElementById('glyphFlowerBg');
+      if (!bgCanvas) return;
+      bgCtx = bgCanvas.getContext('2d');
+
+      rigCanvas = document.createElement('canvas');
+      rigCtx = rigCanvas.getContext('2d');
+
+      resizeFlowerBackground();
+      requestAnimationFrame(drawFlowerBackground);
+    }
+
+    function resizeFlowerBackground() {
+      if (!bgCanvas || !rigCanvas) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      // Proportional offscreen sampling buffer
+      rigCanvas.width = Math.max(1, Math.floor(w * 0.45));
+      rigCanvas.height = Math.max(1, Math.floor(h * 0.45));
+    }
+
+    // Dynamic 3D Camera Math with Pitch, Orbit Yaw, Roll, & Focal Perspective
+    function project3DWithCamera(x, y, z, cam, focal, cx, cy) {
+      // 1. Shift relative to camera position
+      let dx = x - cam.x;
+      let dy = y - cam.y;
+      let dz = z - cam.z;
+
+      // 2. Camera Yaw (rotation around Y)
+      const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+      let rx = dx * cosY - dz * sinY;
+      let rz = dx * sinY + dz * cosY;
+
+      // 3. Camera Pitch (rotation around X)
+      const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+      let ry = dy * cosP - rz * sinP;
+      rz = dy * sinP + rz * cosP;
+
+      const denom = Math.max(100, focal + rz);
+      const scale = focal / denom;
+      return { x: cx + rx * scale, y: cy + ry * scale, scale, z: rz };
+    }
+
+    // Compute surface normal dot-product with key light vector for authentic light/shadow shading
+    function calculateNormalShading(p1, p2, p3, lightVec) {
+      // Vectors along surface
+      const ax = p2.x - p1.x, ay = p2.y - p1.y, az = p2.z - p1.z;
+      const bx = p3.x - p1.x, by = p3.y - p1.y, bz = p3.z - p1.z;
+
+      // Cross product (Normal)
+      let nx = ay * bz - az * by;
+      let ny = az * bx - ax * bz;
+      let nz = ax * by - ay * bx;
+
+      const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      nx /= len; ny /= len; nz /= len;
+
+      // Dot product with Light Vector: Ambient + Diffuse
+      const dot = nx * lightVec.x + ny * lightVec.y + nz * lightVec.z;
+      const ambient = 0.28;
+      const diffuse = Math.max(0, dot) * 0.72;
+      return Math.min(1.0, ambient + diffuse);
+    }
+
+    function render3DFlowerRig(t) {
+      if (!rigCtx || !rigCanvas) return;
+      const rw = rigCanvas.width;
+      const rh = rigCanvas.height;
+
+      // Unified scale metric: avoids stretched stem/tiny petal distortion on ultrawide monitors
+      const minDim = Math.min(rw, rh);
+      const flowerScale = minDim * (rw > rh ? 1.08 : 1.0);
+      const focal = flowerScale * 1.2;
+
+      rigCtx.fillStyle = '#000000';
+      rigCtx.fillRect(0, 0, rw, rh);
+
+      // Continuous 360° Camera Orbit Panning + Subtle Elevation Sway
+      const camOrbitRadius = flowerScale * 1.4;
+      const camYaw = t * 0.28;
+      const camPitch = 0.22 + Math.sin(t * 0.35) * 0.12;
+
+      const cam = {
+        x: Math.sin(camYaw) * camOrbitRadius * 0.3,
+        y: -flowerScale * 0.15,
+        z: Math.cos(camYaw) * camOrbitRadius * 0.3,
+        yaw: camYaw,
+        pitch: camPitch
+      };
+
+      // Key light source direction vector (top-right-front)
+      const lightVec = { x: 0.48, y: -0.72, z: 0.50 };
+      const lightLen = Math.sqrt(lightVec.x * lightVec.x + lightVec.y * lightVec.y + lightVec.z * lightVec.z);
+      lightVec.x /= lightLen; lightVec.y /= lightLen; lightVec.z /= lightLen;
+
+      // Stage-aware center anchor
+      const cx = rw * 0.5;
+      const cy = rh * 0.52;
+
+      // Organic Bloom Progress Cycle (0 = tight bud, 1 = full open bloom)
+      const rawWave = 0.5 - 0.5 * Math.cos(t * 0.32);
+      const bloomProgress = Math.pow(rawWave, 1.15);
+
+      // Multi-joint flexible stem: sways organically as camera orbits
+      const stemSteps = 30;
+      const stemPts3D = [];
+      const stemProj = [];
+
+      const stemBaseX = 0;
+      const stemBaseY = flowerScale * 0.72;
+      const stemBaseZ = 0;
+
+      const crownTargetX = Math.sin(t * 0.4) * flowerScale * 0.08;
+      const crownTargetY = -flowerScale * (0.35 + bloomProgress * 0.08);
+      const crownTargetZ = Math.cos(t * 0.45) * flowerScale * 0.06;
+
+      for (let i = 0; i <= stemSteps; i++) {
+        const u = i / stemSteps;
+        // Joint flex curves
+        const flexX = Math.sin(u * Math.PI) * flowerScale * 0.12 * Math.sin(t * 0.5 + u);
+        const flexZ = Math.sin(u * Math.PI * 1.2) * flowerScale * 0.10 * Math.cos(t * 0.4 + u);
+
+        const px = stemBaseX + (crownTargetX - stemBaseX) * u + flexX;
+        const py = stemBaseY + (crownTargetY - stemBaseY) * u;
+        const pz = stemBaseZ + (crownTargetZ - stemBaseZ) * u + flexZ;
+
+        stemPts3D.push({ x: px, y: py, z: pz });
+        stemProj.push(project3DWithCamera(px, py, pz, cam, focal, cx, cy));
+      }
+
+      // Render 3D Stem with Dynamic Depth Tapering & Light Shading
+      rigCtx.save();
+      rigCtx.lineCap = 'round';
+      rigCtx.lineJoin = 'round';
+
+      for (let i = 0; i < stemProj.length - 1; i++) {
+        const a = stemProj[i];
+        const b = stemProj[i + 1];
+        const u = i / stemSteps;
+
+        const p3d1 = stemPts3D[i];
+        const p3d2 = stemPts3D[i + 1];
+        const p3d3 = { x: p3d1.x + 10, y: p3d1.y, z: p3d1.z };
+
+        const shading = calculateNormalShading(p3d1, p3d2, p3d3, lightVec);
+        const lum = Math.max(50, Math.min(240, Math.floor(70 + shading * 165)));
+
+        const thickness = Math.max(2.2, flowerScale * (0.024 - u * 0.008) * ((a.scale + b.scale) * 0.5));
+        rigCtx.strokeStyle = `rgb(${lum}, ${lum}, ${lum})`;
+        rigCtx.lineWidth = thickness;
+        rigCtx.beginPath();
+        rigCtx.moveTo(a.x, a.y);
+        rigCtx.lineTo(b.x, b.y);
+        rigCtx.stroke();
+      }
+      rigCtx.restore();
+
+      // Render 3D Petal Crown with Camera Orbit, Cup Curves, & Surface Normal Shadows
+      const petalCount = 10;
+      const petalLength = flowerScale * (0.12 + bloomProgress * 0.28);
+      const petalMaxWidth = flowerScale * (0.05 + bloomProgress * 0.12);
+
+      const crownP3D = stemPts3D[stemSteps];
+      const petalMeshes = [];
+
+      for (let i = 0; i < petalCount; i++) {
+        const baseAzimuth = (i / petalCount) * Math.PI * 2 + t * 0.15;
+        // Unbloomed bud vs. open bloom splay angles
+        const closedSplay = 0.22 + (i % 3) * 0.06;
+        const openSplay = 0.85 + (i % 2) * 0.14 + Math.sin(t * 0.6 + i) * 0.05;
+        const splay = closedSplay + (openSplay - closedSplay) * bloomProgress;
+
+        const uSteps = 10;
+        const grid3D = [];
+        const gridProj = [];
+        let avgZ = 0;
+
+        for (let s = 0; s <= uSteps; s++) {
+          const u = s / uSteps;
+          const widthProfile = Math.sin(Math.pow(u, 0.7) * Math.PI) * (1 - 0.2 * Math.pow(u, 2.2));
+          const halfW = petalMaxWidth * widthProfile * 0.5;
+
+          const radialDist = Math.sin(u * Math.PI * 0.62) * petalLength * (0.3 + 0.7 * bloomProgress);
+          const budCup = (1 - bloomProgress) * Math.sin(u * Math.PI) * petalLength * 0.35;
+          const archLift = -u * petalLength * (0.8 - bloomProgress * 0.3) + Math.pow(u, 1.8) * petalLength * (0.15 + bloomProgress * 0.3);
+
+          const lx = Math.cos(baseAzimuth) * (radialDist - budCup);
+          const lz = Math.sin(baseAzimuth) * (radialDist - budCup);
+          const ly = archLift * Math.cos(splay * 0.5) + radialDist * Math.sin(splay) * 0.35;
+
+          const perpX = -Math.sin(baseAzimuth) * halfW;
+          const perpZ = Math.cos(baseAzimuth) * halfW;
+          const cupZ = Math.sin(u * Math.PI) * halfW * 0.3;
+
+          const ptL = { x: crownP3D.x + lx - perpX, y: crownP3D.y + ly, z: crownP3D.z + lz - perpZ + cupZ };
+          const ptR = { x: crownP3D.x + lx + perpX, y: crownP3D.y + ly, z: crownP3D.z + lz + perpZ + cupZ };
+          const ptC = { x: crownP3D.x + lx, y: crownP3D.y + ly, z: crownP3D.z + lz };
+
+          const prL = project3DWithCamera(ptL.x, ptL.y, ptL.z, cam, focal, cx, cy);
+          const prR = project3DWithCamera(ptR.x, ptR.y, ptR.z, cam, focal, cx, cy);
+          const prC = project3DWithCamera(ptC.x, ptC.y, ptC.z, cam, focal, cx, cy);
+
+          avgZ += prC.z;
+          grid3D.push({ L: ptL, R: ptR, C: ptC, u });
+          gridProj.push({ L: prL, R: prR, C: prC, u });
+        }
+
+        petalMeshes.push({
+          index: i,
+          avgZ: avgZ / (uSteps + 1),
+          grid3D,
+          gridProj
+        });
+      }
+
+      // Painter's Algorithm: Sort petals by camera depth Z
+      petalMeshes.sort((a, b) => b.avgZ - a.avgZ);
+
+      // Render Petals with Dynamic Surface-Normal Light Shading
+      for (const petal of petalMeshes) {
+        const g3 = petal.grid3D;
+        const gP = petal.gridProj;
+
+        for (let s = 0; s < gP.length - 1; s++) {
+          const aP = gP[s], bP = gP[s + 1];
+          const a3 = g3[s], b3 = g3[s + 1];
+
+          const shading = calculateNormalShading(a3.L, a3.R, b3.C, lightVec);
+          const segU = (aP.u + bP.u) * 0.5;
+
+          // Inner crevice vs tip gradient
+          const curveTone = 0.55 + 0.45 * Math.sin(segU * Math.PI);
+          const lum = Math.max(45, Math.min(255, Math.floor((45 + shading * 175) * curveTone)));
+
+          rigCtx.fillStyle = `rgb(${lum}, ${lum}, ${lum})`;
+          rigCtx.beginPath();
+          rigCtx.moveTo(aP.L.x, aP.L.y);
+          rigCtx.lineTo(aP.R.x, aP.R.y);
+          rigCtx.lineTo(bP.R.x, bP.R.y);
+          rigCtx.lineTo(bP.L.x, bP.L.y);
+          rigCtx.closePath();
+          rigCtx.fill();
+        }
+      }
+    }
+
+    function sampleRigCoverage(rigData, rw, rh, px, py, w, h, cellW, cellH) {
+      const x0 = Math.max(0, (px - cellW * 0.45) / w);
+      const x1 = Math.min(1, (px + cellW * 0.45) / w);
+      const y0 = Math.max(0, (py - cellH * 0.45) / h);
+      const y1 = Math.min(1, (py + cellH * 0.45) / h);
+
+      let sum = 0, samples = 0;
+      for (let iy = 0; iy < 3; iy++) {
+        const sy = Math.min(rh - 1, Math.floor((y0 + (y1 - y0) * (iy / 2)) * rh));
+        for (let ix = 0; ix < 3; ix++) {
+          const sx = Math.min(rw - 1, Math.floor((x0 + (x1 - x0) * (ix / 2)) * rw));
+          const idx = (sy * rw + sx) * 4;
+          sum += (rigData[idx] || 0) / 255;
+          samples++;
+        }
+      }
+      return samples ? sum / samples : 0;
+    }
+
+    function drawFlowerBackground(nowMs) {
+      requestAnimationFrame(drawFlowerBackground);
+      if (!bgCtx || !bgCanvas || !rigCtx || !rigCanvas) return;
+
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      const t = (nowMs || 0) * 0.001;
+
+      render3DFlowerRig(t);
+
+      const rw = rigCanvas.width;
+      const rh = rigCanvas.height;
+      const rigData = rigCtx.getImageData(0, 0, rw, rh).data;
+
+      bgCtx.fillStyle = '#000000';
+      bgCtx.fillRect(0, 0, w, h);
+
+      const cellW = 14;
+      const cellH = 16;
+      const cols = Math.ceil(w / cellW);
+      const rows = Math.ceil(h / cellH);
+      const glyphs = ['g', 'e', 'k', 'ō'];
+
+      bgCtx.font = `700 12px "Space Mono", monospace`;
+      bgCtx.textAlign = 'center';
+      bgCtx.textBaseline = 'middle';
+
+      const calmTick = Math.floor(t * 3.0);
+
+      for (let r = 0; r < rows; r++) {
+        const py = (r + 0.5) * cellH;
+        for (let c = 0; c < cols; c++) {
+          const px = (c + 0.5) * cellW;
+          const intensity = sampleRigCoverage(rigData, rw, rh, px, py, w, h, cellW, cellH);
+          if (intensity <= 0.08) continue;
+
+          const hash = ((r * 73856093) ^ (c * 19349663) ^ (calmTick * 83492791)) >>> 0;
+          const ch = glyphs[hash % glyphs.length];
+
+          const lum = Math.max(60, Math.min(255, Math.floor(65 + intensity * 190)));
+          const alpha = Math.max(0.2, Math.min(0.96, intensity * 0.96));
+
+          bgCtx.fillStyle = `rgba(${lum}, ${lum}, ${lum}, ${alpha.toFixed(2)})`;
+          bgCtx.fillText(ch, px, py);
+        }
+      }
+    }
+
+    setupFlowerBackground();
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      resizeFlowerBackground();
+    });
+  </script>
+</body>
+
+</html>
